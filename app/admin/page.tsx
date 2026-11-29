@@ -113,6 +113,7 @@ export default function AdminPage() {
       image_url: recipe.image_url || "",
       ingredientsText: (recipe.ingredients || []).map(item => item.quantity ? `${item.quantity} - ${item.name}` : item.name).join("\n"),
       stepsText: (recipe.steps || []).join("\n"),
+      published: false,
     });
     setShowForm(true);
     setMessage("");
