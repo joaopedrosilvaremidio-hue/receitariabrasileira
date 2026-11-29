@@ -29,7 +29,7 @@ export default function AdminPage() {
   const [imageBusy, setImageBusy] = useState(false);
   const [form, setForm] = useState({
     title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20",
-    difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: true,
+    difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: false,
   });
 
   async function load() {
@@ -90,12 +90,12 @@ export default function AdminPage() {
         title: form.title, description: form.description, category_id: form.category_id,
         prep_time_minutes: form.prep_time_minutes, cook_time_minutes: "0",
         servings: 1, difficulty: form.difficulty, image_url: form.image_url,
-        ingredients, steps, published: form.published,
+        ingredients, steps,
       })});
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Falha ao salvar.");
       setMessage(editingId ? "Receita atualizada com sucesso!" : "Receita cadastrada com sucesso!");
-      setForm({ title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20", difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: true });
+      setForm({ title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20", difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: false });
       setEditingId(null); setShowForm(false); await load();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erro ao cadastrar receita."); }
     finally { setBusy(false); }
@@ -113,7 +113,6 @@ export default function AdminPage() {
       image_url: recipe.image_url || "",
       ingredientsText: (recipe.ingredients || []).map(item => item.quantity ? `${item.quantity} - ${item.name}` : item.name).join("\n"),
       stepsText: (recipe.steps || []).join("\n"),
-      published: recipe.published,
     });
     setShowForm(true);
     setMessage("");
@@ -243,8 +242,7 @@ export default function AdminPage() {
           </label>
           {form.image_url && <div className="mt-2 space-y-2"><img src={form.image_url} alt="Prévia da receita" className="max-h-56 rounded-xl object-cover"/><button type="button" onClick={()=>setForm({...form,image_url:""})} className="text-sm text-red-400">Remover foto</button></div>}
         </section>
-        <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={form.published} onChange={e=>setForm({...form,published:e.target.checked})}/> Publicar imediatamente no site</label>
-        <div className="flex flex-wrap gap-3"><button disabled={busy || imageBusy} className="rounded-xl bg-red-600 px-6 py-3 font-semibold hover:bg-red-700 disabled:opacity-60">{busy ? "Salvando…" : editingId ? "Salvar alterações" : "Salvar receita"}</button><button type="button" onClick={()=>{setShowForm(false);setEditingId(null);setForm({title:"",description:"",category_id:"",prep_time_minutes:"10",cook_time_minutes:"20",difficulty:"fácil",image_url:"",ingredientsText:"",stepsText:"",published:true});}} className="rounded-xl border border-white/10 px-5 py-3">Cancelar</button></div>
+        <div className="flex flex-wrap gap-3"><button disabled={busy || imageBusy} className="rounded-xl bg-red-600 px-6 py-3 font-semibold hover:bg-red-700 disabled:opacity-60">{busy ? "Salvando…" : editingId ? "Salvar alterações" : "Salvar receita"}</button><button type="button" onClick={()=>{setShowForm(false);setEditingId(null);setForm({title:"",description:"",category_id:"",prep_time_minutes:"10",cook_time_minutes:"20",difficulty:"fácil",image_url:"",ingredientsText:"",stepsText:"",published:false});}} className="rounded-xl border border-white/10 px-5 py-3">Cancelar</button></div>
       </form>}
 
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
