@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     const inserted = await sql`
       INSERT INTO public.recipes (title, slug, description, category_id, prep_time_minutes, cook_time_minutes, servings, difficulty, image_url, published)
       VALUES (${title}, ${slug}, ${String(body.description ?? "").trim() || null}, ${body.category_id || null},
-        ${prep}, ${cook}, ${servings}, ${difficulty}, ${String(body.image_url ?? "").trim() || null}, ${Boolean(body.published)})
+        ${prep}, ${cook}, ${servings}, ${difficulty}, ${String(body.image_url ?? "").trim() || null}, false)
       RETURNING id
     `;
     const recipeId = inserted[0].id;
@@ -104,7 +104,7 @@ export async function PATCH(request: Request) {
     await sql`UPDATE public.recipes SET title = ${title}, description = ${String(body.description ?? "").trim() || null},
       category_id = ${body.category_id || null}, prep_time_minutes = ${prep}, cook_time_minutes = ${cook},
       servings = ${servings}, difficulty = ${difficulty}, image_url = ${String(body.image_url ?? "").trim() || null},
-      published = ${Boolean(body.published)}, updated_at = now() WHERE id = ${id}`;
+      updated_at = now() WHERE id = ${id}`;
 
     await sql`DELETE FROM public.recipe_ingredients WHERE recipe_id = ${id}`;
     await sql`DELETE FROM public.recipe_steps WHERE recipe_id = ${id}`;
