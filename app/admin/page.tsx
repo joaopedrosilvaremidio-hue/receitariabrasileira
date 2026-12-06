@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChefHat, LogOut, Plus, Trash2, Eye, EyeOff, LoaderCircle, Users } from "lucide-react";
 
 type Category = { id: string; name: string; slug: string };
-type Recipe = { id: string; title: string; description: string | null; category: string | null; category_id: string | null; prep_time_minutes: number | null; difficulty: string | null; image_url: string | null; ingredients: {name:string;quantity:string|null}[]; steps: string[]; published: boolean; created_at: string };
+type Recipe = { id: string; title: string; description: string | null; category: string | null; category_id: string | null; prep_time_minutes: number | null; servings: number | null; difficulty: string | null; image_url: string | null; ingredients: {name:string;quantity:string|null}[]; steps: string[]; published: boolean; created_at: string };
 type AdminUser = { id: string; username: string; display_name: string; created_at: string };
 
 export default function AdminPage() {
@@ -28,7 +28,7 @@ export default function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const [form, setForm] = useState({
-    title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20",
+    title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20", servings: "1",
     difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: false,
   });
 
@@ -89,13 +89,13 @@ export default function AdminPage() {
         ...(editingId ? { id: editingId } : {}),
         title: form.title, description: form.description, category_id: form.category_id,
         prep_time_minutes: form.prep_time_minutes, cook_time_minutes: "0",
-        servings: 1, difficulty: form.difficulty, image_url: form.image_url,
+        servings: Number(form.servings) || 1, difficulty: form.difficulty, image_url: form.image_url,
         ingredients, steps,
       })});
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Falha ao salvar.");
       setMessage(editingId ? "Receita atualizada com sucesso!" : "Receita cadastrada com sucesso!");
-      setForm({ title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20", difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: false });
+      setForm({ title: "", description: "", category_id: "", prep_time_minutes: "10", cook_time_minutes: "20", servings: "1", difficulty: "fácil", image_url: "", ingredientsText: "", stepsText: "", published: false });
       setEditingId(null); setShowForm(false); await load();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erro ao cadastrar receita."); }
     finally { setBusy(false); }
@@ -109,6 +109,7 @@ export default function AdminPage() {
       category_id: recipe.category_id || "",
       prep_time_minutes: String(recipe.prep_time_minutes ?? 10),
       cook_time_minutes: "0",
+      servings: String(recipe.servings ?? 1),
       difficulty: recipe.difficulty === "média" ? "médio" : recipe.difficulty || "fácil",
       image_url: recipe.image_url || "",
       ingredientsText: (recipe.ingredients || []).map(item => item.quantity ? `${item.quantity} - ${item.name}` : item.name).join("\n"),
@@ -220,6 +221,7 @@ export default function AdminPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm">Categoria<select className={inputClass+" mt-2"} value={form.category_id} onChange={e=>setForm({...form,category_id:e.target.value})}><option value="">Sem categoria</option>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
             <label className="text-sm">Tempo (minutos)<input className={inputClass+" mt-2"} type="number" min="0" value={form.prep_time_minutes} onChange={e=>setForm({...form,prep_time_minutes:e.target.value})} placeholder="Ex.: 40"/></label>
+            <label className="text-sm">Rendimento<input className={inputClass+" mt-2"} type="number" min="1" step="1" value={form.servings} onChange={e=>setForm({...form,servings:e.target.value})} placeholder="Ex.: 4 pessoas ou porções"/></label>
             <label className="text-sm">Dificuldade<select className={inputClass+" mt-2"} value={form.difficulty} onChange={e=>setForm({...form,difficulty:e.target.value})}><option value="fácil">Fácil</option><option value="médio">Média</option><option value="difícil">Difícil</option></select></label>
           </div>
           <label className="block text-sm">Descrição<textarea className={inputClass+" mt-2"} rows={3} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Descreva a receita em poucas palavras."/></label>
@@ -243,7 +245,7 @@ export default function AdminPage() {
           </label>
           {form.image_url && <div className="mt-2 space-y-2"><img src={form.image_url} alt="Prévia da receita" className="max-h-56 rounded-xl object-cover"/><button type="button" onClick={()=>setForm({...form,image_url:""})} className="text-sm text-red-400">Remover foto</button></div>}
         </section>
-        <div className="flex flex-wrap gap-3"><button disabled={busy || imageBusy} className="rounded-xl bg-red-600 px-6 py-3 font-semibold hover:bg-red-700 disabled:opacity-60">{busy ? "Salvando…" : editingId ? "Salvar alterações" : "Salvar receita"}</button><button type="button" onClick={()=>{setShowForm(false);setEditingId(null);setForm({title:"",description:"",category_id:"",prep_time_minutes:"10",cook_time_minutes:"20",difficulty:"fácil",image_url:"",ingredientsText:"",stepsText:"",published:false});}} className="rounded-xl border border-white/10 px-5 py-3">Cancelar</button></div>
+        <div className="flex flex-wrap gap-3"><button disabled={busy || imageBusy} className="rounded-xl bg-red-600 px-6 py-3 font-semibold hover:bg-red-700 disabled:opacity-60">{busy ? "Salvando…" : editingId ? "Salvar alterações" : "Salvar receita"}</button><button type="button" onClick={()=>{setShowForm(false);setEditingId(null);setForm({title:"",description:"",category_id:"",prep_time_minutes:"10",cook_time_minutes:"20",servings:"1",difficulty:"fácil",image_url:"",ingredientsText:"",stepsText:"",published:false});}} className="rounded-xl border border-white/10 px-5 py-3">Cancelar</button></div>
       </form>}
 
       <section className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
