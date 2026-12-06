@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Ingredient = { ingredient_name: string; quantity: string | null };
 type Recipe = {
   id: string; title: string; description: string | null; category: string | null;
-  prep_time_minutes: number | null; cook_time_minutes: number | null;
+  prep_time_minutes: number | null; cook_time_minutes: number | null; servings: number | null;
   difficulty: string | null; image_url: string | null;
 };
 
@@ -20,7 +20,7 @@ export default async function RecipeDetails({ params }: { params: Promise<{ slug
   const sql = neon(connectionString);
   const rows = await sql`
     SELECT r.id, r.title, r.description, c.name AS category, r.prep_time_minutes,
-      r.cook_time_minutes, r.difficulty, r.image_url
+      r.cook_time_minutes, r.servings, r.difficulty, r.image_url
     FROM public.recipes r LEFT JOIN public.recipe_categories c ON c.id = r.category_id
     WHERE r.slug = ${slug} AND r.published = true LIMIT 1
   `;
@@ -46,6 +46,7 @@ export default async function RecipeDetails({ params }: { params: Promise<{ slug
       {recipe.description && <p className="mt-4 max-w-3xl text-lg leading-8 text-zinc-400">{recipe.description}</p>}
       <div className="mt-6 flex flex-wrap gap-3 text-sm text-zinc-300">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900 px-4 py-2"><Clock3 size={16} className="text-red-400"/>{totalTime ? totalTime+" min" : "Tempo não informado"}</span>
+        {recipe.servings && <span className="rounded-full border border-white/10 bg-zinc-900 px-4 py-2">Rendimento: {recipe.servings} {recipe.servings === 1 ? "porção" : "porções"}</span>}
         {recipe.difficulty && <span className="rounded-full border border-white/10 bg-zinc-900 px-4 py-2">Nível: {recipe.difficulty}</span>}
       </div>
       {recipe.image_url ? <img src={recipe.image_url} alt={recipe.title} className="mt-8 max-h-[460px] w-full rounded-2xl object-cover"/> : <div className="mt-8 flex h-56 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-red-950 via-zinc-900 to-black text-7xl">🍲</div>}
